@@ -4,7 +4,7 @@
 #include <cstdlib>
 #include <cerrno>
 #include <cstring>
-#include <dirent.h>
+#include <filesystem>
 using namespace se;
 
 static int fails = 0, checks = 0;
@@ -28,22 +28,22 @@ static int solidCount(const Terrain& t) { int n = 0; for (auto c : t.cell) n += 
 static void testMtn() {
     std::printf("[mtn] decoding all original .MTN files\n");
     const std::string mountainDir = assets + "/mountains";
-    DIR* d = opendir(mountainDir.c_str());
-    if (!d) {
-        CHECK(false, "cannot open %s: %s", mountainDir.c_str(), std::strerror(errno));
+    std::error_code ec;
+    if (!std::filesystem::is_directory(mountainDir, ec)) {
+        CHECK(false, "cannot open %s", mountainDir.c_str());
         return;
     }
     int n = 0;
-    while (auto* e = readdir(d)) {
-        std::string f = e->d_name;
-        if (f.size() < 5 || f.substr(f.size() - 4) != ".MTN") continue;
+    for (const auto& entry : std::filesystem::directory_iterator(mountainDir, ec)) {
+        if (ec) break;
+        if (!entry.is_regular_file(ec) || entry.path().extension() != ".MTN") continue;
+        const std::string f = entry.path().filename().string();
         MtnImage m;
-        bool ok = m.load(assets + "/mountains/" + f);
+        bool ok = m.load(entry.path().string());
         CHECK(ok, "%s", f.c_str());
         if (ok) std::printf("  %-12s %4dx%-4d ok\n", f.c_str(), m.w, m.h);
         n++;
     }
-    closedir(d);
     CHECK(n == 10, "found %d", n);
 }
 
