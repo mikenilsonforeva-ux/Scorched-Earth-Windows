@@ -7,6 +7,10 @@
 #include <filesystem>
 using namespace se;
 
+struct GameTest {
+    static void damage(Game& g, int victim, float amount, int owner) { g.damageTank(victim, amount, owner); }
+};
+
 static int fails = 0, checks = 0;
 #define CHECK(c, ...) do { checks++; if (!(c)) { fails++; std::printf("  FAIL %s:%d  %s  ", __FILE__, __LINE__, #c); std::printf(__VA_ARGS__); std::printf("\n"); } } while (0)
 
@@ -220,6 +224,11 @@ static void testAiDecisions() {
 static void testEconomy() {
     std::printf("[economy] buying/selling/99 cap/arms level\n");
     Game g = makeGame(2, AiType::Human, 30);
+    CHECK(g.players[0].money == 0, "players start with zero cash");
+    GameTest::damage(g, 1, 10.0f, 0);
+    CHECK(g.players[0].money == 0, "damage alone does not award money");
+    GameTest::damage(g, 1, 200.0f, 0);
+    CHECK(g.players[0].money == 6000, "destroying an opponent awards the kill bounty");
     g.players[0].money = 100000;
     CHECK(g.buy(0, MISSILE) && g.players[0].inv[MISSILE] == 5 && g.players[0].money == 100000 - 1875, "bundle of 5 for $1,875");
     g.players[0].inv[MIRV] = 98; long m = g.players[0].money;
@@ -277,12 +286,13 @@ static void testConfig() {
     std::printf("[config] save/load round trip + key bindings\n");
     Config c;
     c.s.gravity = 0.45f; c.s.walls = Walls::Rubber; c.s.musicVol = 12; c.s.gfx = GfxMode::Classic;
-    c.s.firingDelay = 137; c.s.fallingDelay = 23;
+    c.s.firingDelay = 137; c.s.fallingDelay = 23; c.s.highResolution = false;
     c.keys.primary[int(Action::Fire)] = Key::F; c.keys.secondary[int(Action::Fire)] = Key::None;
     CHECK(c.save("/tmp/se_test.cfg"), "save");
     Config d; CHECK(d.load("/tmp/se_test.cfg"), "load");
     CHECK(std::fabs(d.s.gravity - 0.45f) < 1e-4 && d.s.walls == Walls::Rubber && d.s.musicVol == 12 && d.s.gfx == GfxMode::Classic, "settings round-trip");
     CHECK(d.s.firingDelay == 137 && d.s.fallingDelay == 23, "legacy delay settings round-trip");
+    CHECK(!d.s.highResolution, "high-resolution setting round-trips");
     CHECK(d.keys.matches(Action::Fire, Key::F) && !d.keys.matches(Action::Fire, Key::Space), "rebinding persists");
 }
 

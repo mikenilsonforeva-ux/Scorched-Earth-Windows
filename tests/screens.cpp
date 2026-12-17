@@ -29,7 +29,11 @@ int main(int argc, char** argv) {
     std::filesystem::create_directories(out, ec);
     if (ec) { std::fprintf(stderr, "cannot create screenshot directory %s: %s\n", out.c_str(), ec.message().c_str()); return 2; }
     App a(assets, "", 4242);
-    a.cfg.s.gfx = mode; a.ren.setMode(mode);
+    a.cfg.s.gfx = mode; a.cfg.s.highResolution = false; a.ren.setMode(mode, false);
+    if (a.ren.S != 1 || a.ren.W != FIELD_W || a.ren.H != FIELD_H) return 3;
+    a.cfg.s.highResolution = true; a.ren.setMode(mode, true);
+    if (a.ren.S != 2 || a.ren.W != FIELD_W * 2 || a.ren.H != FIELD_H * 2) return 4;
+    a.cfg.s.highResolution = false; a.ren.setMode(mode, false);
     a.cfg.s.initialCash = 300000; a.cfg.s.numPlayers = 5; a.cfg.s.sky = Sky::Sunset; a.cfg.s.percentMountains = 100; a.cfg.s.rounds = 2; a.cfg.s.playOrder = PlayOrder::RoundRobin;
     shot(a, out, tag + "01_title");
     key(a, Key::Enter);

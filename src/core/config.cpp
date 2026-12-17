@@ -83,7 +83,7 @@ bool Config::save(const std::string& file) const {
       << "\nTRACE_PATHS=" << c.tracePaths << "\nEXTRA_DIRT=" << c.extraDirt << "\nUSELESS_ITEMS=" << c.uselessItems
       << "\nTALKING_TANKS=" << c.talkingTanks << "\nDIFFICULTY=" << c.difficulty << "\nGFX_MODE=" << int(c.gfx)
       << "\nFULLSCREEN=" << c.fullscreen << "\nMUSIC_VOLUME=" << c.musicVol << "\nSFX_VOLUME=" << c.sfxVol
-      << "\nFAST_COMPUTERS=" << c.fastComputers << "\n";
+      << "\nFAST_COMPUTERS=" << c.fastComputers << "\nHIGH_RESOLUTION=" << c.highResolution << "\n";
     for (int i = 0; i < int(Action::Count); i++)
         f << "KEY_" << actionName(Action(i)) << "=" << keyName(keys.primary[i]) << "," << keyName(keys.secondary[i]) << "\n";
     return true;
@@ -140,6 +140,7 @@ bool Config::load(const std::string& file) {
         else if (k == "TALKING_TANKS") c.talkingTanks = B();
         else if (k == "DIFFICULTY") c.difficulty = I(0, 2, 1);
         else if (k == "GFX_MODE") c.gfx = GfxMode(I(0, 1, 1));
+        else if (k == "HIGH_RESOLUTION") c.highResolution = B();
         else if (k == "FULLSCREEN") c.fullscreen = B();
         else if (k == "MUSIC_VOLUME") c.musicVol = I(0, 100, 60);
         else if (k == "SFX_VOLUME") c.sfxVol = I(0, 100, 80);

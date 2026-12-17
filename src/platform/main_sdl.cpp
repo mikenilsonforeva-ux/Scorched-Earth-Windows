@@ -54,7 +54,6 @@ static void audioCb(void* user, Uint8* stream, int len) {
 }
 
 int main(int, char**) {
-    SDL_SetMainReady();
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_TIMER) != 0) {
         std::fprintf(stderr, "SDL_Init failed: %s\n", SDL_GetError());
         return 1;

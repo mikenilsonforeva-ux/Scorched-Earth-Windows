@@ -122,10 +122,8 @@ void Game::applyScoreDamage(int owner, int victim, float dmg, bool killed) {
     auto pay = [&](long v) { o.money = std::max(0L, o.money + v); o.score += v; };
     if (owner == victim) { if (killed) pay(-10000); return; }
     bool mate = set.teams != Teams::None && players[victim].team == o.team;
-    long per = set.scoring == Scoring::Basic ? 0 : 120;
-    long kill = set.scoring == Scoring::Basic ? 15000 : 6000;
-    if (mate) { pay(-long(dmg * 120)); if (killed) pay(-kill); return; }
-    pay(long(dmg * per));
+    const long kill = set.scoring == Scoring::Basic ? 15000 : 6000;
+    if (mate) { if (killed) pay(-kill); return; }
     if (killed) pay(kill);
     o.grudge[0] += 0; players[victim].grudge[std::min(owner, 15)] += int(dmg);
 }

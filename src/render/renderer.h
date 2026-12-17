@@ -11,11 +11,12 @@ class Renderer {
 public:
     int S = 2, W = FIELD_W * 2, H = FIELD_H * 2;
     GfxMode mode = GfxMode::Enhanced;
+    bool highResolution = true;
     std::vector<uint32_t> px;
     float time = 0;
 
     Renderer() { setMode(GfxMode::Enhanced); }
-    void setMode(GfxMode m);
+    void setMode(GfxMode m, bool highRes = true);
     const uint32_t* pixels() const { return px.data(); }
 
     // primitives

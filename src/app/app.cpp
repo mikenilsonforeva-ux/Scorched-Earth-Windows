@@ -27,7 +27,7 @@ static const char* kNames[] = {"Sprig", "Blaster", "Tank Girl", "Ironside", "Rus
 App::App(const std::string& assetDir, const std::string& configPath, uint64_t seed) : game(seed), cfgPath(configPath) {
     if (!cfgPath.empty()) cfg.load(cfgPath);
     game.assetDir = assetDir;
-    ren.setMode(cfg.s.gfx);
+    ren.setMode(cfg.s.gfx, cfg.s.highResolution);
     setup.resize(10);
     for (int i = 0; i < 10; i++) { setup[i].name = kNames[i]; setup[i].ai = i == 0 ? AiType::Human : AiType::Shooter; setup[i].icon = i % 8; }
     applyDifficulty();
@@ -115,7 +115,9 @@ Menu App::build(MenuId id) {
     case MenuId::Video:
         m.title = "GRAPHICS";
         m.items = {{"Graphics mode", [this] { return std::string(cfg.s.gfx == GfxMode::Classic ? "Classic" : "Enhanced"); },
-                    [this](int) { cfg.s.gfx = cfg.s.gfx == GfxMode::Classic ? GfxMode::Enhanced : GfxMode::Classic; ren.setMode(cfg.s.gfx); videoChanged = true; }, nullptr},
+                    [this](int) { cfg.s.gfx = cfg.s.gfx == GfxMode::Classic ? GfxMode::Enhanced : GfxMode::Classic; ren.setMode(cfg.s.gfx, cfg.s.highResolution); videoChanged = true; }, nullptr},
+                   {"High resolution (1280x720)", [this] { return std::string(cfg.s.highResolution ? "On" : "Off"); },
+                    [this](int) { cfg.s.highResolution = !cfg.s.highResolution; ren.setMode(cfg.s.gfx, cfg.s.highResolution); videoChanged = true; }, nullptr},
                    {"Fullscreen", [this] { return std::string(cfg.s.fullscreen ? "On" : "Off"); }, [this](int) { cfg.s.fullscreen = !cfg.s.fullscreen; videoChanged = true; }, nullptr}};
         break;
     case MenuId::Audio:
@@ -138,7 +140,9 @@ Menu App::build(MenuId id) {
                    actionItem("Clear traces", [this] { ren.clearTraces(); overlay = Overlay::None; }),
                    actionItem("Mass kill", [this] { overlay = Overlay::None; game.massKill(); }),
                    {"Graphics mode", [this] { return std::string(cfg.s.gfx == GfxMode::Classic ? "Classic" : "Enhanced"); },
-                    [this](int) { cfg.s.gfx = cfg.s.gfx == GfxMode::Classic ? GfxMode::Enhanced : GfxMode::Classic; ren.setMode(cfg.s.gfx); videoChanged = true; }, nullptr},
+                    [this](int) { cfg.s.gfx = cfg.s.gfx == GfxMode::Classic ? GfxMode::Enhanced : GfxMode::Classic; ren.setMode(cfg.s.gfx, cfg.s.highResolution); videoChanged = true; }, nullptr},
+                   {"High resolution (1280x720)", [this] { return std::string(cfg.s.highResolution ? "On" : "Off"); },
+                    [this](int) { cfg.s.highResolution = !cfg.s.highResolution; ren.setMode(cfg.s.gfx, cfg.s.highResolution); videoChanged = true; }, nullptr},
                    {"Music volume", [this] { return std::to_string(cfg.s.musicVol); }, [this](int d) { cfg.s.musicVol = std::clamp(cfg.s.musicVol + d * 10, 0, 100); audio.setVolumes(cfg.s.musicVol, cfg.s.sfxVol); }, nullptr},
                    {"Effects volume", [this] { return std::to_string(cfg.s.sfxVol); }, [this](int d) { cfg.s.sfxVol = std::clamp(cfg.s.sfxVol + d * 10, 0, 100); audio.setVolumes(cfg.s.musicVol, cfg.s.sfxVol); }, nullptr},
                    actionItem("Quit to title", [this] { overlay = Overlay::None; screen = Screen::Menu; game.state = State::Idle; openMenu(MenuId::Main); })};

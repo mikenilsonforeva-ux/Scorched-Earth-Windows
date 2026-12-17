@@ -12,6 +12,9 @@ namespace se {
 enum class AiType { Human, Moron, Shooter, Poolshark, Tosser, Chooser, Spoiler, Cyborg, Unknown };
 const char* aiName(AiType t);
 
+// Requested presentation speed: projectile flight, explosions, settling dirt and falling tanks.
+constexpr float GAME_ANIMATION_SPEED = 0.25f;
+
 // Physics constants shared by the live simulation and the AI predictor.
 struct PhysParams {
     float gravity = 200;     // px/s^2 (Settings::gravity * 1000)

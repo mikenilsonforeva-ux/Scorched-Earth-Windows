@@ -23,8 +23,8 @@ uint32_t wallsColor(Walls w) {
     }
 }
 
-void Renderer::setMode(GfxMode m) {
-    mode = m; S = (m == GfxMode::Classic) ? 1 : 2;
+void Renderer::setMode(GfxMode m, bool highRes) {
+    mode = m; highResolution = highRes; S = highRes ? 2 : 1;
     W = FIELD_W * S; H = FIELD_H * S;
     px.assign(size_t(W) * H, 0xFF000000);
     skyKey = -1;

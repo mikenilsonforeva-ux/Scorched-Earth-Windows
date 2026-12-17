@@ -145,12 +145,10 @@ bool Game::roundOverNow() const {
 }
 
 void Game::endRound() {
-    long survive = set.scoring == Scoring::Basic ? 10000 : 5000;
     int winner = -1;
     for (size_t i = 0; i < tanks.size(); i++) if (tanks[i].alive) {
-        players[i].money += survive; players[i].score += survive; players[i].wins++;
+        players[i].wins++;
         if (winner < 0) winner = int(i);
-        if (set.teams == Teams::Corporate) for (size_t j = 0; j < players.size(); j++) if (j != i && players[j].team == players[i].team) players[j].money += survive;
     }
     lastRoundWinner = winner;
     log = winner >= 0 ? players[winner].name + " wins the round" : "Nobody survived";
@@ -366,9 +364,10 @@ void Game::endTurnChecks() {
 void Game::update(float realDt) {
     const float firingRate = 100.0f / float(std::clamp(set.firingDelay, 1, 1000));
     const float firingDt = realDt * firingRate;
-    for (auto& e : effects) e.age += firingDt;
+    const float animationDt = firingDt * GAME_ANIMATION_SPEED;
+    for (auto& e : effects) e.age += animationDt;
     effects.erase(std::remove_if(effects.begin(), effects.end(), [](const Effect& e) { return e.age >= e.life; }), effects.end());
-    for (auto& p : particles) { p.life -= firingDt; p.vy += 260 * firingDt; p.x += p.vx * firingDt; p.y += p.vy * firingDt; }
+    for (auto& p : particles) { p.life -= animationDt; p.vy += 260 * animationDt; p.x += p.vx * animationDt; p.y += p.vy * animationDt; }
     particles.erase(std::remove_if(particles.begin(), particles.end(), [](const Particle& p) { return p.life <= 0; }), particles.end());
     for (auto& t : tanks) t.flash = std::max(0.0f, t.flash - realDt);
     wallFlash = std::max(0.0f, wallFlash - realDt);
@@ -377,7 +376,9 @@ void Game::update(float realDt) {
         if (aiThink <= 0) aiAct();
     }
     if (state == State::Projectiles || state == State::Settling || state == State::TurnDelay) {
-        float speed = timeScale * ((state == State::Projectiles || state == State::Settling) ? firingRate : 1.0f) * (fast && aliveCount() > 0 && [&] { for (size_t i = 0; i < tanks.size(); i++) if (tanks[i].alive && players[i].ai == AiType::Human) return false; return true; }() ? 4.0f : 1.0f);
+        const bool animating = state == State::Projectiles || state == State::Settling;
+        float speed = timeScale * (animating ? firingRate * GAME_ANIMATION_SPEED : 1.0f) *
+            (fast && aliveCount() > 0 && [&] { for (size_t i = 0; i < tanks.size(); i++) if (tanks[i].alive && players[i].ai == AiType::Human) return false; return true; }() ? 4.0f : 1.0f);
         accum += realDt * speed;
         int steps = 0;
         while (accum >= PhysParams::DT && steps < 400) { tick(); accum -= PhysParams::DT; steps++; }
