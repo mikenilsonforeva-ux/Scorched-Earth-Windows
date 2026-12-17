@@ -7,9 +7,11 @@
 #include <filesystem>
 using namespace se;
 
+namespace se {
 struct GameTest {
     static void damage(Game& g, int victim, float amount, int owner) { g.damageTank(victim, amount, owner); }
 };
+} // namespace se
 
 static int fails = 0, checks = 0;
 #define CHECK(c, ...) do { checks++; if (!(c)) { fails++; std::printf("  FAIL %s:%d  %s  ", __FILE__, __LINE__, #c); std::printf(__VA_ARGS__); std::printf("\n"); } } while (0)
