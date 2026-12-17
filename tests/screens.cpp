@@ -53,7 +53,8 @@ int main(int argc, char** argv) {
     run(a, 0.1f);
     shot(a, out, tag + "06_play");
     // wait for the human turn, then fire
-    for (int i = 0; i < 4000 && !humanTurn(a); i++) a.update(1 / 60.0f);
+    // Projectile and settling animations intentionally run at quarter speed; allow enough real time for AI turns.
+    for (int i = 0; i < 24000 && !humanTurn(a); i++) a.update(1 / 60.0f);
     if (!humanTurn(a)) { std::printf("no human turn reached (screen %d state %d current %d)\n", int(a.screen), int(a.game.state), a.game.current); return 1; }
     shot(a, out, tag + "07_aim");
     key(a, Key::T); shot(a, out, tag + "08_panel"); key(a, Key::Escape);
