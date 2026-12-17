@@ -277,7 +277,7 @@ static void testLegacyDelays() {
         // this window, which made the old assertion compare 0 against 0.
         g.update(0.1f);
         int count = 0;
-        for (int y = 0; y < 30; ++y)
+        for (int y = 0; y < 15; ++y)
             for (int x = 0; x < FIELD_W; ++x)
                 count += g.terrain.solid(x, y);
         return count;
