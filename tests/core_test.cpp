@@ -273,8 +273,9 @@ static void testLegacyDelays() {
         Game g = makeGame(2, AiType::Human, 72, settings);
         g.terrain.addCircle(320, 8, 5, 0xFF804020);
         g.state = State::Settling;
-        // Multiple frames are needed because the game animation clock runs at quarter speed.
-        for (int i = 0; i < 20; ++i) g.update(0.1f);
+        // Sample early: after two seconds both piles have already fallen below
+        // this window, which made the old assertion compare 0 against 0.
+        g.update(0.1f);
         int count = 0;
         for (int y = 0; y < 30; ++y)
             for (int x = 0; x < FIELD_W; ++x)
