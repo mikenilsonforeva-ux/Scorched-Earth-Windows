@@ -4,7 +4,7 @@
 #include <SDL.h>
 #include <cstdio>
 #include <cstdlib>
-#include <sys/stat.h>
+#include <filesystem>
 
 using namespace se;
 
@@ -32,17 +32,20 @@ static Key mapKey(SDL_Scancode sc) {
     }
 }
 
-static bool isDir(const std::string& p) { struct stat st; return stat(p.c_str(), &st) == 0 && S_ISDIR(st.st_mode); }
+static bool isDir(const std::string& p) { std::error_code ec; return std::filesystem::is_directory(std::filesystem::path(p), ec); }
 
 static std::string findAssets() {
     if (const char* e = std::getenv("SCORCHED_ASSETS")) return e;
     std::vector<std::string> c;
     if (char* base = SDL_GetBasePath()) {
         std::string b = base; SDL_free(base);
-        c.push_back(b + "assets"); c.push_back(b + "../assets"); c.push_back(b + "../share/scorched-linux/assets");
+        c.push_back((std::filesystem::path(b) / "assets").string()); c.push_back((std::filesystem::path(b) / ".." / "assets").string()); c.push_back((std::filesystem::path(b) / ".." / "share" / "scorched-earth" / "assets").string());
     }
-    c.push_back("assets"); c.push_back("/usr/share/scorched-linux/assets"); c.push_back("/usr/local/share/scorched-linux/assets");
-    for (auto& s : c) if (isDir(s + "/mountains")) return s;
+    c.push_back("assets");
+#ifndef _WIN32
+    c.push_back("/usr/share/scorched-earth/assets"); c.push_back("/usr/local/share/scorched-earth/assets");
+#endif
+    for (auto& s : c) if (isDir((std::filesystem::path(s) / "mountains").string())) return s;
     return "assets";
 }
 
@@ -59,7 +62,7 @@ int main(int, char**) {
     std::fprintf(stderr, "assets: %s  config: %s\n", app.game.assetDir.c_str(), app.cfgPath.c_str());
 
     Uint32 wflags = SDL_WINDOW_RESIZABLE | (app.cfg.s.fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
-    SDL_Window* win = SDL_CreateWindow("Scorched Earth - Native Linux Edition", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 1280, 720, wflags);
+    SDL_Window* win = SDL_CreateWindow("Scorched Earth", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 1280, 720, wflags);
     if (!win) { std::fprintf(stderr, "window: %s\n", SDL_GetError()); return 1; }
     SDL_Renderer* rend = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
     if (!rend) rend = SDL_CreateRenderer(win, -1, SDL_RENDERER_SOFTWARE);   // works without any GPU
