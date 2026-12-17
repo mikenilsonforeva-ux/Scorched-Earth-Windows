@@ -260,7 +260,8 @@ static void testLegacyDelays() {
         g.projs.clear();
         Proj p; p.x = 40; p.y = 20; p.vx = 120; p.vy = 0; p.owner = 0;
         g.projs.push_back(p); g.state = State::Projectiles;
-        g.update(0.1f);
+        // Run long enough to observe the 4x animation slowdown at both delay values.
+        for (int i = 0; i < 20; ++i) g.update(0.1f);
         return g.projs.empty() ? 40.0f : g.projs.front().x;
     };
     float normalShot = projectileX(100);
@@ -272,7 +273,8 @@ static void testLegacyDelays() {
         Game g = makeGame(2, AiType::Human, 72, settings);
         g.terrain.addCircle(320, 8, 5, 0xFF804020);
         g.state = State::Settling;
-        g.update(0.1f);
+        // Multiple frames are needed because the game animation clock runs at quarter speed.
+        for (int i = 0; i < 20; ++i) g.update(0.1f);
         int count = 0;
         for (int y = 0; y < 30; ++y)
             for (int x = 0; x < FIELD_W; ++x)
