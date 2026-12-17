@@ -97,8 +97,7 @@ Menu App::build(MenuId id) {
         break;
     case MenuId::Economy:
         m.title = "ECONOMICS";
-        m.items = {floatItem("Interest rate", s.interest, 0, 0.3f, 0.01f), intItem("Cash at start", s.initialCash, 0, 1000000, 25000),
-                   boolItem("Computers buy", s.computersBuy), boolItem("Free market", s.freeMarket),
+        m.items = {boolItem("Computers buy", s.computersBuy), boolItem("Free market", s.freeMarket),
                    enumItem("Scoring", s.scoring, {"Basic", "Standard", "Greedy"}), intItem("Rounds", s.rounds, 1, 100, 1)};
         break;
     case MenuId::PlayOpts:
@@ -190,6 +189,9 @@ void App::menuKey(Key k) {
 
 // ------------------------------------------------------------------ game start / shopping
 void App::startNewGame() {
+    // This game mode starts every player with no cash and has no passive interest income.
+    cfg.s.initialCash = 0;
+    cfg.s.interest = 0.0f;
     if (!cfgPath.empty()) cfg.save(cfgPath);
     Settings s = cfg.s;
     std::vector<Player> pl(setup.begin(), setup.begin() + s.numPlayers);
