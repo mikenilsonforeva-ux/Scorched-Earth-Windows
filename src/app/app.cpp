@@ -535,10 +535,10 @@ void App::drawTitle() {
         float f = i / 6.0f;
         ren.text(x, y + (6 - i) * 0.0f, t, mix(rgb(255, 240, 120), rgb(200, 30, 0), f), 5, 1, i == 0);
     }
-    ren.text(x, y + 52, "Native Linux Edition", rgb(255, 220, 170), 2, 1);
+    ren.text(x, y + 52, "Windows Edition", rgb(255, 220, 170), 2, 1);
     if (int(time * 2) % 2 == 0) ren.text(x, 250, "Press any key", rgb(255, 255, 255), 1, 1);
     ren.text(x, FIELD_H - 24.0f, "Based on Scorched Earth 1.5 by Wendell Hicken (1991-1995)", rgb(200, 190, 210), 1, 1);
-    ren.text(x, FIELD_H - 12.0f, "Reimplemented for Linux. Original data: scanned mountain ranges (.MTN)", rgb(160, 150, 175), 1, 1);
+    ren.text(x, FIELD_H - 12.0f, "Cross-platform reimplementation. Original data: scanned mountain ranges (.MTN)", rgb(160, 150, 175), 1, 1);
 }
 
 void App::drawShop() {
