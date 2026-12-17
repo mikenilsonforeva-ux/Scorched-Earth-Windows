@@ -42,14 +42,20 @@ int main(int argc, char** argv) {
     shot(a, out, tag + "03_players");
     key(a, Key::Up);
     key(a, Key::Enter);   // start -> shop for the human
-    shot(a, out, tag + "04_shop");
-    // buy a few things: Missile, Baby Nuke, Shield...
-    for (int i = 0; i < 3; i++) { key(a, Key::Down); }
-    key(a, Key::Space); key(a, Key::Down); key(a, Key::Down); key(a, Key::Space);
-    key(a, Key::Tab);
-    for (int i = 0; i < 6; i++) { key(a, Key::Down); key(a, Key::Space); }
-    shot(a, out, tag + "05_shop_misc");
-    key(a, Key::Escape);   // done -> play
+    if (a.screen == Screen::Shop) {
+        shot(a, out, tag + "04_shop");
+        // Exercise both shop tabs when the configured game actually opens the shop.
+        for (int i = 0; i < 3; i++) { key(a, Key::Down); }
+        key(a, Key::Space); key(a, Key::Down); key(a, Key::Down); key(a, Key::Space);
+        key(a, Key::Tab);
+        for (int i = 0; i < 6; i++) { key(a, Key::Down); key(a, Key::Space); }
+        shot(a, out, tag + "05_shop_misc");
+        key(a, Key::Escape);   // finish shopping -> play
+    } else {
+        // With the required zero starting cash, the shop is correctly skipped.
+        // Do not send shop navigation keys to the live game.
+        shot(a, out, tag + "04_shop_skipped");
+    }
     run(a, 0.1f);
     shot(a, out, tag + "06_play");
     // wait for the human turn, then fire
