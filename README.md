@@ -1,55 +1,43 @@
-# Scorched Earth — Native Linux Edition
+# Scorched Earth — Windows Edition
 
-Самостоятельная нативная Linux-версия классической DOS-игры Scorched Earth 1.5 (Wendell Hicken, 1991–1995).
-Не использует DOSBox. C++17, SDL2, CMake. Ядро (физика, ландшафт, оружие, ИИ, экономика) не зависит от SDL
-и покрыто автоматическими тестами.
+A native Windows x64 port of the Scorched Earth reimplementation. The project is written in C++17 and uses SDL2 for its desktop window, input, and audio.
 
-![play](docs/screens/e_06_play.png)
+## Windows 10 x64
 
-## Сборка и запуск (Ubuntu 24.04)
+### Ready-to-run build
 
-```bash
-sudo apt install build-essential cmake libsdl2-dev
-cmake -S . -B build && cmake --build build -j
-./build/scorched-earth            # игра
-ctest --test-dir build            # тесты ядра (без SDL)
-```
-Игре нужны только `libsdl2-dev`. SDL2_image / SDL2_mixer / SDL2_ttf **не требуются**: картинки — собственный
-декодер `.MTN`, шрифт — встроенный растровый, звук — процедурный синтез через SDL-аудио.
-Если `.MTN`-файлы не найдены, игра работает со случайным ландшафтом. Папка ресурсов ищется в `SCORCHED_ASSETS`,
-рядом с исполняемым файлом (`assets/`), затем в `/usr/share/scorched-linux/assets`.
-Настройки и раскладка клавиш сохраняются в `~/.config/scorched-linux/config.cfg`.
+Download the **Scorched-Earth-Windows-x64** artifact from the latest successful run of the **Windows x64 CI** workflow. Extract the ZIP and run `scorched-earth.exe`. Keep `SDL2.dll` and the `assets` directory beside the executable.
 
-## Управление (по умолчанию, всё переназначается: Settings → Controls)
+### Build from source
 
-| Действие | Клавиши |
-|---|---|
-| Мощность ± | ↑/↓ (W/S), PgUp/PgDn быстро, Shift медленно, Alt по 1 |
-| Угол | ←/→ (A/D) |
-| Выстрел | Space / Enter, либо двойной клик по полю |
-| Смена оружия | Tab / Shift+Tab (E / Q) |
-| Панель танка / инвентарь | T / I (ЛКМ / ПКМ по имени игрока) |
-| Прицел мышью | ЛКМ по полю (угол и мощность подбираются автоматически) |
-| Батарея, парашют, щит, наведение, топливо, триггер | B, P, S+E (в панели), G, F, `-` |
-| Инфо о танке 1…10 | 1…9, 0 или клик по танку |
-| Отступление, статус, системное меню | R, U, F1 / Esc |
-| Полный экран | F11 |
+Requirements:
+- Windows 10/11 x64
+- Visual Studio 2022 (C++ desktop development workload)
+- CMake 3.20 or newer
+- Git
+- vcpkg
 
-Режимы графики: **Classic** (1× пиксельный, ступенчатое небо, без свечения) и **Enhanced** (2×, сглаживание,
-подсветка рельефа, свечение взрывов, частицы, следы снарядов) — переключаются в Settings → Graphics или F1.
+The repository includes a vcpkg manifest for SDL2.
 
-## Структура
-
-```
-src/core      weapons, config, terrain (+.MTN), physics (снаряды, взрывы, жидкости), game (ходы, экономика), ai, audio
-src/render    программный рендерер ARGB + шрифт 5x7
-src/app       экраны: меню, магазин, бой, панели
-src/platform  main_sdl.cpp — окно, ввод, аудио-устройство (единственный файл, использующий SDL)
-tests         core_test (509 проверок), ai_probe, screens (скриншоты сценария без окна)
-tools         mtn2png.py — конвертер .MTN в PNG
-docs          TECHNICAL_REPORT.md — отчёт по анализу оригинала и переносу
+```powershell
+git clone https://github.com/mikenilsonforeva-ux/Scorched-Earth-Windows.git
+cd Scorched-Earth-Windows
+$env:VCPKG_ROOT = "C:\\vcpkg"
+cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
 ```
 
-## Что реализовано / что нет
+Run `build\\Release\\scorched-earth.exe` from the repository root so the game can locate `assets`, or place the `assets` directory next to the executable.
 
-См. `docs/TECHNICAL_REPORT.md`, разделы 5–6 (честный список отклонений от оригинала и нереализованного).
+## Configuration and assets
+
+- Game assets are stored in `assets/`.
+- On Windows, settings are stored under `%APPDATA%\\Scorched Earth\\config.cfg`.
+- Set `SCORCHED_ASSETS` to override the asset directory.
+
+## Continuous integration
+
+The **Windows x64 CI** workflow builds with MSVC on a Windows runner, runs the headless test suite, and packages the executable, SDL2 runtime DLL, and assets as a ZIP artifact.
+
+The Linux implementation and its development branch remain in the separate [Scorched-Earth-linux](https://github.com/mikenilsonforeva-ux/Scorched-Earth-linux) repository.
