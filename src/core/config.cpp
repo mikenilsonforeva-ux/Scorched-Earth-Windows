@@ -1,6 +1,7 @@
 #include "config.h"
 #include <cstdlib>
 #include <fstream>
+#include <filesystem>
 #include <sstream>
 
 namespace se {
@@ -44,19 +45,31 @@ template <class E, size_t N> static E parseEnum(const std::string& v, const char
 }
 
 std::string defaultConfigPath() {
+    namespace fs = std::filesystem;
+#ifdef _WIN32
+    if (const char* appData = std::getenv("APPDATA")) {
+        return (fs::path(appData) / "Scorched Earth" / "config.cfg").string();
+    }
+    if (const char* userProfile = std::getenv("USERPROFILE")) {
+        return (fs::path(userProfile) / "AppData" / "Roaming" / "Scorched Earth" / "config.cfg").string();
+    }
+#else
     const char* x = std::getenv("XDG_CONFIG_HOME");
-    std::string base = x && *x ? x : (std::getenv("HOME") ? std::string(std::getenv("HOME")) + "/.config" : ".");
-    return base + "/scorched-linux/config.cfg";
+    std::string base = x && *x ? x : (std::getenv("HOME") ? (fs::path(std::getenv("HOME")) / ".config").string() : ".");
+    return (fs::path(base) / "scorched-earth" / "config.cfg").string();
+#endif
+    return (fs::path(".") / "scorched-earth" / "config.cfg").string();
 }
 
 bool Config::save(const std::string& file) const {
-    // create directory (best effort)
-    auto slash = file.find_last_of('/');
-    if (slash != std::string::npos) { std::string cmd = "mkdir -p '" + file.substr(0, slash) + "'"; if (std::system(cmd.c_str())) {} }
+    // Create the configuration directory without invoking a shell.
+    std::error_code ec;
+    const auto parent = std::filesystem::path(file).parent_path();
+    if (!parent.empty()) std::filesystem::create_directories(parent, ec);
     std::ofstream f(file);
     if (!f) return false;
     const Settings& c = s;
-    f << "; Scorched Earth - Native Linux Edition configuration\n";
+    f << "; Scorched Earth - Scorched Earth configuration\n";
     f << "PLAYERS=" << c.numPlayers << "\nROUNDS=" << c.rounds << "\nINITIAL_CASH=" << c.initialCash
       << "\nINTEREST_RATE=" << c.interest << "\nCOMPUTERS_BUY=" << c.computersBuy << "\nFREE_MARKET=" << c.freeMarket
       << "\nSCORING=" << int(c.scoring) << "\nGRAVITY=" << c.gravity << "\nAIR_VISCOSITY=" << c.airViscosity
