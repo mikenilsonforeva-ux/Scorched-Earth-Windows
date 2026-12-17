@@ -50,6 +50,7 @@ struct Settings {
     int difficulty = 1;          // 0 easy,1 normal,2 hard : default AI mix
     // presentation
     GfxMode gfx = GfxMode::Enhanced;
+    bool highResolution = true;     // 1280x720 framebuffer instead of 640x360
     bool fullscreen = false;
     int musicVol = 60, sfxVol = 80;  // 0..100
     bool fastComputers = true;
