@@ -1,0 +1,47 @@
+name: Windows x64 CI
+
+on:
+  push:
+    branches: [main, windows-port]
+  pull_request:
+    branches: [main, windows-port]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install SDL2
+        run: vcpkg install sdl2:x64-windows
+
+      - name: Configure
+        run: >-
+          cmake -S . -B build
+          -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
+          -DVCPKG_TARGET_TRIPLET=x64-windows
+          -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Stage portable package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package/assets | Out-Null
+          Copy-Item build/Release/scorched-earth.exe package/
+          Copy-Item "$env:VCPKG_INSTALLATION_ROOT/installed/x64-windows/bin/SDL2.dll" package/
+          Copy-Item assets/* package/assets/ -Recurse
+          Compress-Archive -Path package/* -DestinationPath Scorched-Earth-Windows-x64.zip -Force
+
+      - name: Upload Windows x64 package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Scorched-Earth-Windows-x64
+          path: Scorched-Earth-Windows-x64.zip
+          if-no-files-found: error
